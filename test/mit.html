@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Scratch Test</title>
+<style>
+  :root{
+    --bg:#0b1d3a;
+    --panel:#10294f;
+    --block-blue:#4c97ff;
+    --block-orange:#ff8c1a;
+    --block-yellow:#ffd500;
+    --block-green:#5cc05c;
+    --block-red:#ff5566;
+    --text:#eef3ff;
+    --muted:#9fb3d9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(76,151,255,0.12) 0, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(255,140,26,0.10) 0, transparent 40%);
+    font-family:'Trebuchet MS','Segoe UI',sans-serif;
+    color:var(--text);
+    padding:24px 16px 80px;
+  }
+  h1{
+    text-align:center;
+    font-size:2rem;
+    margin:8px 0 2px;
+    letter-spacing:0.5px;
+  }
+  h1 .dot{color:var(--block-orange);}
+  .sub{
+    text-align:center;
+    color:var(--muted);
+    margin-bottom:28px;
+    font-size:0.95rem;
+  }
+  #app{max-width:680px;margin:0 auto;}
+  .card{
+    background:var(--panel);
+    border-radius:14px;
+    padding:20px 22px;
+    margin-bottom:18px;
+    border-left:6px solid var(--block-blue);
+    box-shadow:0 4px 14px rgba(0,0,0,0.35);
+  }
+  .qnum{
+    display:inline-block;
+    background:var(--block-blue);
+    color:white;
+    font-weight:bold;
+    font-size:0.8rem;
+    padding:2px 10px;
+    border-radius:20px;
+    margin-bottom:10px;
+  }
+  .code{
+    background:#06142b;
+    color:#cfe2ff;
+    font-family:'Courier New',monospace;
+    font-size:0.85rem;
+    line-height:1.55;
+    padding:12px 14px;
+    border-radius:8px;
+    white-space:pre-wrap;
+    margin-bottom:14px;
+    border:1px solid #1d3a66;
+  }
+  .opts{display:flex;flex-direction:column;gap:8px;}
+  .opt{
+    background:#16315c;
+    border:2px solid transparent;
+    color:var(--text);
+    padding:10px 14px;
+    border-radius:9px;
+    text-align:left;
+    cursor:pointer;
+    font-size:0.95rem;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .opt:hover{background:#1c3d72;}
+  .opt:active{transform:scale(0.98);}
+  .opt.selected{background:var(--block-blue);color:white;border-color:#3a7fd9;font-weight:bold;}
+  .opt[disabled]{cursor:default;}
+  .opt .label{font-weight:bold;margin-right:6px;color:var(--block-yellow);}
+  .opt.selected .label{color:inherit;}
+  .confirm-btn{
+    display:block;
+    margin:14px 0 0 auto;
+    background:var(--block-orange);
+    color:#2a1400;
+    border:none;
+    padding:8px 20px;
+    border-radius:24px;
+    font-weight:bold;
+    font-size:0.9rem;
+    cursor:pointer;
+    transition:background .15s ease, opacity .15s ease;
+  }
+  .confirm-btn:hover:not(:disabled){background:#ff9c3a;}
+  .confirm-btn:disabled{
+    background:#3a4a66;
+    color:#7b8aab;
+    cursor:not-allowed;
+    opacity:0.7;
+  }
+
+
+  #nameOverlay{
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(76,151,255,0.12) 0, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(255,140,26,0.10) 0, transparent 40%);
+    z-index:60;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  #nameCard{
+    background:var(--panel);
+    border-radius:14px;
+    padding:34px 30px;
+    max-width:380px;
+    width:100%;
+    text-align:center;
+    border:3px solid var(--block-blue);
+    box-shadow:0 12px 40px rgba(0,0,0,0.5);
+    animation:popIn .25s ease;
+  }
+  #nameCard h2{margin:0 0 6px;color:var(--block-yellow);}
+  .name-sub{color:var(--muted);margin:0 0 18px;font-size:0.9rem;}
+  #nameInput{
+    width:100%;
+    padding:11px 14px;
+    border-radius:9px;
+    border:2px solid #1d3a66;
+    background:#06142b;
+    color:var(--text);
+    font-size:1rem;
+    margin-bottom:14px;
+    outline:none;
+    text-align:center;
+  }
+  #nameInput:focus{border-color:var(--block-blue);}
+  #startTestBtn{
+    background:var(--block-green);
+    color:#06210c;
+    border:none;
+    padding:11px 26px;
+    border-radius:30px;
+    font-weight:bold;
+    font-size:0.95rem;
+    cursor:pointer;
+    width:100%;
+  }
+  #startTestBtn:hover{background:#6fd66f;}
+  #finalOverlay{
+    display:none;
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background:rgba(2,8,20,0.78);
+    z-index:50;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  #finalCard{
+    position:relative;
+    text-align:center;
+    background:var(--panel);
+    border-radius:14px;
+    padding:32px 28px;
+    border:3px solid var(--block-yellow);
+    max-width:420px;
+    width:100%;
+    box-shadow:0 12px 40px rgba(0,0,0,0.5);
+    animation:popIn .25s ease;
+  }
+  @keyframes popIn{
+    from{transform:scale(0.85);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+  }
+  #finalCard h2{margin-top:0;color:var(--block-yellow);}
+  #closeFinalBtn{
+    position:absolute;
+    top:10px;
+    right:14px;
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:1.3rem;
+    cursor:pointer;
+    line-height:1;
+  }
+  #closeFinalBtn:hover{color:var(--text);}
+  #retryBtn{
+    margin-top:14px;
+    background:var(--block-blue);
+    color:white;
+    border:none;
+    padding:10px 22px;
+    border-radius:30px;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:0.95rem;
+  }
+  #retryBtn:hover{background:#3a82e8;}
+</style>
+</head>
+<body>
+
+<div id="nameOverlay">
+  <div id="nameCard">
+    <h2>Xush kelibsiz!</h2>
+    <p class="name-sub">Testni boshlashdan oldin ismingizni kiriting</p>
+    <input id="nameInput" type="text" placeholder="Ismingiz" maxlength="40" autocomplete="off">
+    <button id="startTestBtn">Boshlash</button>
+  </div>
+</div>
+
+<div id="mainWrap" style="display:none;">
+<h1>Scratch Test<span class="dot">.</span></h1>
+<div class="sub" id="greetSub">60 ta savol — bloklarni o'qib to'g'ri javobni belgilang</div>
+
+<div id="app"></div>
+
+<div style="text-align:center;margin:20px 0;">
+  <button id="showResultBtn" class="confirm-btn" style="margin:0 auto;float:none;display:inline-block;">Natijani ko'rish</button>
+</div>
+</div>
+
+<div id="finalOverlay">
+<div id="finalCard">
+  <button id="closeFinalBtn" onclick="document.getElementById('finalOverlay').style.display='none'">✕</button>
+  <h2 id="finalTitle">Natija</h2>
+  <p id="finalText"></p>
+  <button id="retryBtn" onclick="location.reload()">Qaytadan boshlash</button>
+</div>
+</div>
+
+<script>
+const questions = [
+{code:`set [x v] to [0]
+repeat (4)
+  change [x v] by (2)
+end
+say (x)`, opts:["4","6","8","10"], correct:2},
+
+{code:`set [a v] to [5]
+set [b v] to [3]
+set [c v] to ((a) + (b))
+say (c)`, opts:["2","8","15","53"], correct:1},
+
+{code:`set [count v] to [10]
+repeat until <(count) < [5]>
+  change [count v] by (-2)
+end
+say (count)`, opts:["2","4","6","8"], correct:1},
+
+{code:`set [n v] to [1]
+repeat (5)
+  change [n v] by (n)
+end
+say (n)`, opts:["5","10","16","32"], correct:3},
+
+{code:`go to x: (0) y: (0)
+glide (2) secs to x: (100) y: (0)
+glide (1) secs to x: (100) y: (100)
+say (x position)`, opts:["0","50","100","200"], correct:2},
+
+{code:`set [sum v] to [0]
+set [i v] to [1]
+repeat (4)
+  change [sum v] by (i)
+  change [i v] by (1)
+end
+say (sum)`, opts:["4","6","10","15"], correct:2},
+
+{code:`set [result v] to [1]
+if <(result) > [0]> then
+  set [result v] to [10]
+else
+  set [result v] to [20]
+end
+say (result)`, opts:["0","1","10","20"], correct:2},
+
+{code:`set [x v] to [3]
+if <(x) < [5]> then
+  change [x v] by (2)
+end
+if <(x) > [4]> then
+  change [x v] by (3)
+end
+say (x)`, opts:["3","5","8","10"], correct:2},
+
+{code:`set [score v] to [0]
+repeat (3)
+  change [score v] by (2)
+  wait (1) secs
+end
+change [score v] by (-1)
+say (score)`, opts:["3","5","6","7"], correct:1},
+
+{code:`set [num v] to [7]
+if <((num) mod (2)) = [0]> then
+  say [Even]
+else
+  say [Odd]
+end`, opts:["Even","Odd","7","0"], correct:1},
+
+{code:`point in direction (90)
+move (50) steps
+turn cw (90) degrees
+move (50) steps
+say (x position)`, opts:["0","50","100","-50"], correct:1},
+
+{code:`set [a v] to [2]
+set [b v] to [6]
+if <(a) > (b)> then
+  say (a)
+else
+  say (b)
+end`, opts:["2","6","8","12"], correct:1},
+
+{code:`set [counter v] to [5]
+repeat (5)
+  change [counter v] by (-1)
+end
+say (counter)`, opts:["-5","0","1","5"], correct:1},
+
+{code:`set [text v] to [Hello]
+set [text v] to (join (text) [ World])
+say (text)`, opts:["Hello","World","Hello World","HelloWorld"], correct:2},
+
+{code:`set [x v] to [1]
+repeat (3)
+  set [x v] to ((x) * (2))
+end
+say (x)`, opts:["2","4","6","8"], correct:3},
+
+{code:`go to x: (0) y: (0)
+point in direction (0)
+move (100) steps
+say (y position)`, opts:["0","50","100","-100"], correct:2},
+
+{code:`set [n v] to [10]
+repeat until <(n) = [0]>
+  change [n v] by (-3)
+end
+say (n)`, opts:["-2","-1","0","1"], correct:0},
+
+{code:`set [a v] to [4]
+set [b v] to [2]
+set [result v] to (((a) + (b)) * (a))
+say (result)`, opts:["12","24","16","8"], correct:1},
+
+{code:`show
+set [ghost v] effect to [0]
+repeat (5)
+  change [ghost v] effect by (20)
+end
+say (ghost effect)`, opts:["20","80","100","0"], correct:2},
+
+{code:`set [x v] to [15]
+if <<(x) > [10]> and <(x) < [20]>> then
+  say [Yes]
+else
+  say [No]
+end`, opts:["Yes","No","15","Error"], correct:0},
+
+{code:`set [i v] to [0]
+repeat (5)
+  if <(i) < [3]> then
+    change [i v] by (2)
+  else
+    change [i v] by (1)
+  end
+end
+say (i)`, opts:["5","7","8","10"], correct:1},
+
+{code:`set [x v] to (pick random (1) to (10))
+if <(x) > [5]> then
+  say [Big]
+else
+  say [Small]
+end`, opts:["Har doim Big","Har doim Small","X ga qarab Big yoki Small","Hech narsa demaydi"], correct:2},
+
+{code:`set [a v] to [3]
+set [b v] to [3]
+if <(a) = (b)> then
+  set [result v] to ((a) * (b))
+else
+  set [result v] to ((a) + (b))
+end
+say (result)`, opts:["6","9","12","0"], correct:1},
+
+{code:`go to x: (0) y: (0)
+point in direction (90)
+repeat (4)
+  move (50) steps
+  turn cw (90) degrees
+end
+say (x position)`, opts:["0","50","100","200"], correct:0},
+
+{code:`set [word v] to [Scratch]
+say (letter (3) of (word))`, opts:["S","c","r","a"], correct:2},
+
+{code:`set [a v] to [10]
+set [b v] to [3]
+set [c v] to ((a) / (b))
+say (round (c))`, opts:["3","3.33","4","10"], correct:0},
+
+{code:`set [timer v] to [5]
+repeat until <(timer) = [0]>
+  change [timer v] by (-1)
+  wait (1) secs
+end
+say [Time's up!]`, opts:["5 soniyadan keyin aytadi","Darhol aytadi","10 soniyadan keyin","Hech qachon to'xtamaydi"], correct:0},
+
+{code:`set [x v] to [1]
+set [y v] to [2]
+if <(x) < (y)> then
+  say [Hello]
+else
+  say [Bye]
+end`, opts:["Hello","Bye","Hech narsa","Error"], correct:0},
+
+{code:`go to x: (0) y: (0)
+set [i v] to [0]
+repeat (10)
+  change [i v] by (1)
+  move (i) steps
+end
+say (x position)`, opts:["10","20","45","55"], correct:3},
+
+{code:`set [n v] to [1]
+set [fact v] to [1]
+repeat (4)
+  set [fact v] to ((fact) * (n))
+  change [n v] by (1)
+end
+say (fact)`, opts:["10","24","120","6"], correct:1},
+
+{code:`set [a v] to [8]
+set [b v] to [3]
+set [c v] to ((a) - (b))
+say (c)`, opts:["3","5","11","24"], correct:1},
+
+{code:`set [x v] to [2]
+repeat (3)
+  set [x v] to ((x) * (x))
+end
+say (x)`, opts:["8","64","256","512"], correct:2},
+
+{code:`set [total v] to [0]
+set [k v] to [1]
+repeat until <(k) > [5]>
+  change [total v] by (k)
+  change [k v] by (1)
+end
+say (total)`, opts:["10","15","20","25"], correct:1},
+
+{code:`set [x v] to [6]
+if <((x) mod (3)) = [0]> then
+  say [Dividable]
+else
+  say [Not]
+end`, opts:["Dividable","Not","6","0"], correct:0},
+
+{code:`set [p v] to [2]
+set [q v] to [5]
+set [r v] to ((p) * (q))
+change [r v] by (-3)
+say (r)`, opts:["3","7","10","13"], correct:1},
+
+{code:`go to x: (0) y: (0)
+point in direction (180)
+move (80) steps
+say (y position)`, opts:["80","-80","0","160"], correct:1},
+
+{code:`set [str v] to [Code]
+say (length of (str))`, opts:["3","4","5","6"], correct:1},
+
+{code:`set [a v] to [10]
+repeat (3)
+  set [a v] to ((a) - (3))
+end
+say (a)`, opts:["1","3","7","4"], correct:0},
+
+{code:`set [x v] to [5]
+set [y v] to [5]
+if <<(x) = (y)> and <(x) > [0]>> then
+  say [Equal and positive]
+else
+  say [No]
+end`, opts:["No","Equal and positive","5","Error"], correct:1},
+
+{code:`set [val v] to [100]
+repeat until <(val) < [10]>
+  set [val v] to ((val) / (2))
+end
+say (val)`, opts:["6.25","12.5","5","0"], correct:0},
+
+{code:`set [word v] to [Hello]
+say (letter (1) of (word))`, opts:["H","e","l","o"], correct:0},
+
+{code:`set [n v] to [0]
+repeat (6)
+  change [n v] by (3)
+end
+say (n)`, opts:["12","15","18","21"], correct:2},
+
+{code:`set [a v] to [7]
+if <(a) > [5]> then
+  if <(a) < [10]> then
+    say [Medium]
+  end
+end`, opts:["Hech narsa","Medium","7","Error"], correct:1},
+
+{code:`set [m v] to [3]
+set [n v] to [4]
+say (((m) * (m)) + ((n) * (n)))`, opts:["7","25","49","14"], correct:1},
+
+{code:`set [x v] to [1]
+repeat (4)
+  change [x v] by (x)
+end
+say (x)`, opts:["8","16","32","4"], correct:1},
+
+{code:`set [s v] to [OpenAI]
+say (letter (4) of (s))`, opts:["O","n","A","e"], correct:2},
+
+{code:`set [i v] to [10]
+repeat until <(i) < [3]>
+  change [i v] by (-2)
+end
+say (i)`, opts:["4","3","2","0"], correct:2},
+
+{code:`set [a v] to [5]
+set [b v] to [0]
+if <(b) = [0]> then
+  say [Zero!]
+else
+  say ((a) / (b))
+end`, opts:["5","0","Zero!","Error"], correct:2},
+
+{code:`set [x v] to [3]
+set [y v] to [4]
+say (((x) * (x)) + ((y) * (y)))`, opts:["7","12","25","49"], correct:2},
+
+{code:`set [flag v] to [false]
+if <(flag) = [false]> then
+  say [OK]
+else
+  say [Fail]
+end`, opts:["Fail","OK","false","Error"], correct:1},
+
+{code:`set [count v] to [0]
+set [i v] to [1]
+repeat (5)
+  if <((i) mod (2)) = [1]> then
+    change [count v] by (1)
+  end
+  change [i v] by (1)
+end
+say (count)`, opts:["2","3","4","5"], correct:1},
+
+{code:`set [x v] to [2]
+set [y v] to [3]
+set [z v] to ((x) + (y))
+set [z v] to ((z) * (z))
+say (z)`, opts:["10","25","13","30"], correct:1},
+
+{code:`go to x: (50) y: (50)
+turn cw (180) degrees
+move (50) steps
+say (x position)`, opts:["100","50","0","-50"], correct:2},
+
+{code:`set [n v] to [1]
+set [s v] to [0]
+repeat (5)
+  change [s v] by ((n) * (n))
+  change [n v] by (1)
+end
+say (s)`, opts:["15","25","55","30"], correct:2},
+
+{code:`set [a v] to [4]
+set [b v] to [6]
+if <(a) > (b)> then
+  say (a)
+else
+  if <(a) = (b)> then
+    say [Equal]
+  else
+    say (b)
+  end
+end`, opts:["4","Equal","6","Error"], correct:2},
+
+{code:`set [x v] to [16]
+set [y v] to (sqrt (x))
+say (y)`, opts:["2","4","8","256"], correct:1},
+
+{code:`set [word v] to [Scratch]
+say (length of (word))`, opts:["5","6","7","8"], correct:2},
+
+{code:`set [i v] to [1]
+set [prod v] to [1]
+repeat (4)
+  set [prod v] to ((prod) * (i))
+  change [i v] by (1)
+end
+say (prod)`, opts:["10","24","120","6"], correct:1},
+
+{code:`set [x v] to [5]
+repeat (3)
+  change [x v] by (-2)
+end
+if <(x) < [0]> then
+  say [Negative]
+else
+  say [Positive]
+end`, opts:["Negative","Positive","0","Error"], correct:0},
+
+{code:`set [a v] to [2]
+set [b v] to [3]
+set [c v] to [4]
+say (((a) + (b)) * (c))`, opts:["9","14","20","24"], correct:2},
+];
+
+let score = 0;
+let answered = new Array(questions.length).fill(false);
+const letters = ["A","B","C","D"];
+
+const app = document.getElementById('app');
+
+questions.forEach((q, qi) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const num = document.createElement('div');
+  num.className = 'qnum';
+  num.textContent = (qi+1) + '-savol';
+  card.appendChild(num);
+
+  const codeBox = document.createElement('div');
+  codeBox.className = 'code';
+  codeBox.textContent = q.code;
+  card.appendChild(codeBox);
+
+  const optsBox = document.createElement('div');
+  optsBox.className = 'opts';
+
+  q.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="label">${letters[oi]})</span>${opt}`;
+    btn.onclick = () => {
+      if (answered[qi]) return;
+      answered[qi] = true;
+      const allBtns = optsBox.querySelectorAll('.opt');
+      allBtns.forEach(b => b.disabled = true);
+      btn.classList.add('selected');
+      if (oi === q.correct) score++;
+      if (answered.every(a => a)) showFinal();
+    };
+    optsBox.appendChild(btn);
+  });
+
+  card.appendChild(optsBox);
+  app.appendChild(card);
+});
+
+function showFinal(){
+  const fc = document.getElementById('finalOverlay');
+  const pct = Math.round(score/questions.length*100);
+  let msg;
+  if (pct === 100) msg = "Ajoyib! Barcha savollarga to'g'ri javob berdingiz!";
+  else if (pct >= 70) msg = "Yaxshi natija! Davom eting.";
+  else if (pct >= 40) msg = "Yaxshi, lekin yana mashq qiling.";
+  else msg = "Qayta urinib ko'ring, mashq qilish foyda beradi.";
+  const wrong = questions.length - score;
+  const nameLabel = userName ? `${userName}, ` : '';
+  document.getElementById('finalText').textContent = `${nameLabel}natijangiz: ${pct}% — To'g'ri: ${score} ta, Xato: ${wrong} ta. ${msg}`;
+  fc.style.display = 'flex';
+}
+document.getElementById('showResultBtn').onclick = showFinal;
+
+let userName = '';
+document.getElementById('startTestBtn').onclick = () => {
+  const val = document.getElementById('nameInput').value.trim();
+  userName = val;
+  document.getElementById('nameOverlay').style.display = 'none';
+  document.getElementById('mainWrap').style.display = 'block';
+  if (val) {
+    document.getElementById('greetSub').textContent = `Salom, ${val}! 60 ta savol — bloklarni o'qib to'g'ri javobni belgilang`;
+  }
+};
+document.getElementById('nameInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('startTestBtn').click();
+});
+</script>
+</body>
+</html>
